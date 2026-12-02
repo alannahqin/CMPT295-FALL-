@@ -1,0 +1,28 @@
+1. Without any compiler optimization, where are the local variables (`n` and `is_even`) stored in `hailstone_length`? How does that change at `-O1`?
+
+Without optimization, both variables are stored on the stack.
+At `-O1`, the compiler uses registers instead, reducing memory accesses.
+
+2. For `hailstone_length` at `-O2`, how is `3*n+1` calculated?
+
+It uses `leaq` to calculate `n + 2*n + 1` in one instruction.
+
+3. For `hailstone_length`, a very surprising optimization occurs between `-O1` and `-O2`. What? (Hint: look for the recursive `call`.)
+
+The compiler removes the recursive calls and replaces them with a loop at `-O2`.
+
+4. Was `map_poly_single_c` vectorized and `dot_single_c` not at `-O3`? How can you tell?
+
+The map polynomial was fully vectorized, while the dot product was only partially vectorized.
+The dot product uses `vmulps` to multiply multiple values but still adds them individually using `vaddss`.
+
+5. How did that change with `-funsafe-math-optimizations`?
+
+The dot product became fully vectorized since the compiler could reorder floating point operations.
+Both functions also used vfmadd instructions to combine multiplication and addition.
+
+6. How did the lab 11 performance change with `-funsafe-math-optimizations`? How did the C compare to the hand-written assembly or vectorclass implementations now?
+
+The double and single precision C dot products became about 2.32 and 2.46 times faster respectively.
+The first double precision map polynomial also improved, while the others stayed around the same.
+Overall, the C implementations performed similarly to the vectorized assembly and vectorclass implementations.
